@@ -1,93 +1,30 @@
-<div align="center">
-  <h1>📋 KMP Task Manager</h1>
-  <p>
-    <strong>Мультиплатформенный менеджер задач, построенный на Kotlin Multiplatform и Compose Multiplatform.</strong>
-  </p>
-  <p>
-    <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20Desktop-brightgreen" alt="Platform: iOS, Android, Desktop">
-    <img src="https://img.shields.io/badge/Kotlin-2.3.0-purple?logo=kotlin" alt="Kotlin Version">
-    <img src="https://img.shields.io/badge/Compose%20Multiplatform-1.10.0-blue" alt="Compose Version">
-  </p>
-  <br>
-  <img src="https://github.com/your-username/your-repo/raw/main/screenshots/preview.png" alt="App Preview" width="800">
-</div>
+# TaskManager
 
-## ✨ О проекте
+Менеджер задач для **Android, iOS и Desktop** на Kotlin Multiplatform. После входа пользователь создаёт категории, добавляет задачи, меняет их описание и отмечает выполненные.
 
-**Task Manager** — это демонстрационное приложение, показывающее возможности современной Kotlin Multiplatform разработки. Оно работает на **iOS**, **Android** и **Desktop (macOS/Windows/Linux)** с использованием единой кодовой базы.
+## Что разделяют три клиента
 
-Приложение позволяет управлять списком задач, сортируя их по категориям, а также имеет синхронизацию между устройствами одного аккаунта
+**50 из 59 Kotlin-файлов** в `composeApp/src` лежат в [commonMain](composeApp/src/commonMain). Остальные 9 распределены поровну между [androidMain](composeApp/src/androidMain), [iosMain](composeApp/src/iosMain) и [jvmMain](composeApp/src/jvmMain). Подсчёт относится к файлам `.kt`, без Swift, ресурсов и Gradle-скриптов.
 
-## 🛠 Технологический стек
+| Задача | Реализация |
+| --- | --- |
+| Выбрать стартовый экран по состоянию сессии | [App.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/App.kt) |
+| Обновить список задач отдельно от списка категорий | [HomeViewModel.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/presentation/HomeViewModel.kt) — два потока `tasksState` и `dataState` |
+| Сохранить изменения | [DatabaseRepositoryImpl.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/data/repositories/DatabaseRepositoryImpl.kt) — запросы к таблицам `tasks` и `categories` через Supabase |
+| Подключить HTTP-клиент | [HttpClientEngine.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/data/network/HttpClientEngine.kt) и реализации для [Android](composeApp/src/androidMain/kotlin/com/example/testkmp/data/network/HttpClientEngine.android.kt), [iOS](composeApp/src/iosMain/kotlin/com/example/testkmp/data/network/HttpClientEngine.ios.kt) и [JVM](composeApp/src/jvmMain/kotlin/com/example/testkmp/data/network/HttpClientEngine.jvm.kt) |
 
-*   **Язык:** [Kotlin](https://kotlinlang.org/) Multiplatform
-*   **UI:** [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) от JetBrains
-*   **Архитектура:** Clean Architecture + MVVM
-*   **DI:** [Koin](https://insert-koin.io/)
-*   **База данных:** [PostgreSQL](https://www.postgresql.org/) на [Supabase](https://supabase.com/)
-*   **Асинхронность:** [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines) + [Flow](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/)
+## Запуск
 
-## 🚀 Функциональность
+1. Откройте корень проекта в Android Studio с JDK 17. Параметры платформ описаны в [сборке модуля](composeApp/build.gradle.kts).
+2. Для входа и работы с данными настройте собственный проект Supabase в [SupabaseClient.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/data/SupabaseClient.kt). Сверьте схему с [Task.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/domain/models/Task.kt) и [Categories.kt](composeApp/src/commonMain/kotlin/com/example/testkmp/domain/models/Categories.kt). Готовых SQL-миграций в репозитории нет. Для функций GigaChat потребуется отдельное подключение.
+3. Выберите платформу.
 
--   [x] 📝 Создание, редактирование и удаление задач
--   [x] ✅ Отметка о выполнении
--   [x] 🌗 Автоматическая смена темы (светлая/темная) в зависимости от системы
--   [x] 📱 Адаптивный интерфейс для всех платформ
--   [x] 💾 Хранение данных на сервере и автоматическое обновление данных на клиентах
+| Платформа | Команда из корня проекта |
+| --- | --- |
+| Desktop | `./gradlew :composeApp:run` |
+| Android | `./gradlew :composeApp:assembleDebug` либо запуск из Android Studio |
+| iOS | На macOS откройте `iosApp/iosApp.xcodeproj` в Xcode и выберите устройство или симулятор Apple Silicon |
 
-## 📸 Скриншоты
+В Windows используйте `.\gradlew.bat` вместо `./gradlew`.
 
-<div align="center">
-  <table>
-    <tr>
-      <td><img src="screenshots/android_1.png" alt="Android" width="200"/></td>
-      <td><img src="screenshots/ios_1.png" alt="iOS" width="200"/></td>
-      <td><img src="screenshots/desktop_1.png" alt="Desktop" width="300"/></td>
-    </tr>
-    <tr align="center">
-      <td>Android</td>
-      <td>iOS</td>
-      <td>Desktop (macOS)</td>
-    </tr>
-  </table>
-</div>
-
-## 🏁 Запуск проекта
-
-### Предварительные требования
--   Android Studio (или IntelliJ IDEA)
--   Xcode (для запуска на iOS)
--   JDK 17+
-
-### Шаги для запуска
-
-1.  **Клонируйте репозиторий:**
-    ```bash
-    git clone https://github.com/BigCapybara638/TaskManager.git
-    ```
-2.  **Откройте проект** в Android Studio.
-3.  **Для Android:** Выберите конфигурацию `androidApp` и нажмите Run.
-4.  **Для Desktop:** Выберите конфигурацию `composeApp [jvm]` и нажмите Run.
-5.  **Для iOS:** Откройте папку `iosApp/iosApp.xcodeproj` в Xcode и соберите проект (или используйте плагин KMM в Android Studio).
-
-## 🤝 Как внести вклад
-
-Вклады приветствуются! Если у вас есть идеи или вы нашли баг, создайте [Issue](https://github.com/BigCapybara638/TaskManager/issues) или отправьте Pull Request.
-
-1. Форкните проект
-2. Создайте ветку для фичи (`git checkout -b feature/amazing-feature`)
-3. Закоммитьте изменения (`git commit -m 'Add some amazing feature'`)
-4. Запушьте в ветку (`git push origin feature/amazing-feature`)
-5. Откройте Pull Request
-
-## 📬 Контакты
-
-Павлов Семён - sp2007pavlov@yandex.ru
-
-Ссылка на проект: [https://github.com/BigCapybara638/TaskManager](https://github.com/BigCapybara638/TaskManager)
-
----
-
-<div align="center">
-  <sub>Сделано с ❤️ и Kotlin Multiplatform.</sub>
-</div>
+**Проверка синхронизации.** Создайте категорию и задачу на одном клиенте. Отметьте задачу выполненной, войдите под той же учётной записью на другом клиенте и заново загрузите список. Проверьте категорию и статус задачи.
